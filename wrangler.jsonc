@@ -2,7 +2,7 @@
   // Cloudflare settings for Hanieh's website.
   // Lines marked TODO need your real values before going live.
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "hanieh-khakbiz",
+  "name": "hanieh-khakbiz-site",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
