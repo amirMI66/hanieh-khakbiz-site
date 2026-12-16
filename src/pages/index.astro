@@ -1,0 +1,182 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+import hero from '../assets/hanieh-hero.jpg';
+import office from '../assets/hanieh-office.jpg';
+import Reviews from '../components/Reviews.astro';
+import ContactTools from '../components/ContactTools.astro';
+import { REVIEWS } from '../data/reviews';
+const showReviews = REVIEWS.length > 0 || !!SITE.googlePlaceId || !!SITE.googleWriteReviewUrl;
+
+import { FAQS as faqs } from '../data/faqs';
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const webPage = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': `${SITE.url}/#webpage`,
+  name: 'Life Insurance Agent in Vancouver, BC',
+  url: SITE.url + '/',
+  isPartOf: { '@id': `${SITE.url}/#website` },
+  about: { '@id': `${SITE.url}/#business` },
+  primaryImageOfPage: new URL(hero.src, SITE.url).href,
+};
+---
+<Base
+  title="Life Insurance Agent in Vancouver, BC | Hanieh Khakbiz"
+  description="Licensed life insurance agent in Vancouver, serving families across BC and Ontario: life insurance, critical illness and disability insurance, retirement planning and RESP savings. Book a free call."
+  path="/"
+  schema={[webPage, faqSchema]}
+>
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div class="wrap hero-row">
+      <div class="hero-copy">
+        <span class="rule" aria-hidden="true"></span>
+        <h1>Your Trusted Life Insurance Agent</h1>
+        <p class="lead">Serving families across BC and Ontario with life insurance, investment and retirement planning and post-secondary funding.</p>
+        <div class="btn-row">
+          <a href="#contact" class="btn btn-navy">Book a free call</a>
+          <a href="#services" class="btn btn-outline">How I can support</a>
+        </div>
+      </div>
+      <div class="framed">
+        <div class="frame" aria-hidden="true"></div>
+        <div class="clip">
+          <Image src={hero} alt="Hanieh Khakbiz, licensed life insurance agent, in her Vancouver office"
+            widths={[360, 480, 720, 920]} sizes="(max-width: 560px) 92vw, 460px"
+            loading="eager" fetchpriority="high" format="webp" quality={78} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How I can support -->
+  <section class="section" id="services" aria-labelledby="help">
+    <div class="wrap" style="display: flex; flex-direction: column; gap: 44px">
+      <h2 id="help" class="h2">How I can support</h2>
+      <div class="cards cards-2">
+        <article id="life" class="card">
+          <svg width="60" height="60" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#13233D" stroke-width="1.6"/><circle cx="32" cy="32" r="24" fill="none" stroke="#B9975B" stroke-width="0.9"/><path d="M32 44 s-11-6.6-11-14.5 a5.6 5.6 0 0 1 11-2.3 a5.6 5.6 0 0 1 11 2.3 C43 37.4 32 44 32 44 Z" fill="none" stroke="#B9975B" stroke-width="2.2" stroke-linejoin="round"/></svg>
+          <h3>Life insurance</h3>
+          <p>Protect the people who depend on you with cover that fits your family and budget.</p>
+          <ul class="dots"><li>Term life insurance</li><li>Whole and universal life insurance</li></ul>
+        </article>
+        <article id="living" class="card teal">
+          <svg width="60" height="60" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#2F5D62" stroke-width="1.6"/><circle cx="32" cy="32" r="24" fill="none" stroke="#9FC3C4" stroke-width="0.9"/><path d="M32 19 L43 23 V31 C43 38 38.5 42.5 32 45 C25.5 42.5 21 38 21 31 V23 Z" fill="none" stroke="#2F5D62" stroke-width="2.2" stroke-linejoin="round"/><path d="M27.5 31.5 L31 35 L37 28.5" fill="none" stroke="#2F5D62" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h3>Living benefits</h3>
+          <p>Money while you're alive, if a serious illness or injury changes everything.</p>
+          <ul class="dots"><li>Critical illness insurance</li><li>Disability insurance</li><li>Income protection for the self-employed</li></ul>
+        </article>
+        <article id="investments" class="card gold">
+          <svg width="60" height="60" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#7E5F2C" stroke-width="1.6"/><circle cx="32" cy="32" r="24" fill="none" stroke="#B9975B" stroke-width="0.9"/><path d="M20 42 L28 34 L34 38 L44 26" fill="none" stroke="#B9975B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 25 H45 V32" fill="none" stroke="#B9975B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h3>Investments and retirement planning</h3>
+          <p>Grow and protect your savings for retirement and your children's education.</p>
+          <ul class="dots"><li><span><strong>Retirement planning</strong></span></li><li><span><strong>RRSP</strong> · Registered Retirement Savings Plan</span></li><li><span><strong>TFSA</strong> · Tax-Free Savings Account</span></li><li><span><strong>FHSA</strong> · First Home Savings Account</span></li><li><span><strong>RDSP</strong> · Registered Disability Savings Plan</span></li><li><span><strong>Segregated funds</strong> · growth with insurance guarantees</span></li></ul>
+        </article>
+        <article id="resp" class="card brown">
+          <svg width="60" height="60" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#13233D" stroke-width="1.6"/><circle cx="32" cy="32" r="24" fill="none" stroke="#B9975B" stroke-width="0.9"/><path d="M18 28 L32 21 L46 28 L32 35 Z" fill="none" stroke="#B9975B" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 31.5 V38 C24 40.5 28 42.5 32 42.5 C36 42.5 40 40.5 40 38 V31.5" fill="none" stroke="#B9975B" stroke-width="2.2" stroke-linejoin="round"/><path d="M46 28 V36" stroke="#B9975B" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <h3>Post-secondary funding</h3>
+          <p>Save for your children's college, university or trade school, with government grants added on top.</p>
+          <ul class="dots"><li>RESP savings plans</li><li>Help claiming the Canada Education Savings Grant and BC grant</li><li>A savings plan for each child's timeline</li></ul>
+        </article>
+      </div>
+      <div class="btn-row" style="justify-content: center"><a href="#contact" class="btn btn-navy">Book a free call</a></div>
+    </div>
+  </section>
+
+  <!-- What you get -->
+  <section class="value on-navy" aria-labelledby="value-h">
+    <div class="wrap" style="display: flex; flex-direction: column; gap: 56px">
+      <div style="display: flex; flex-direction: column; gap: 14px; max-width: 720px">
+        <p class="eyebrow">What you get</p>
+        <h2 id="value-h" class="h2">More than a policy: a plan, and someone in your corner</h2>
+        <p style="color: var(--on-navy); font-size: 18px">Whatever products you choose, every client gets the same three things.</p>
+      </div>
+      <div class="pillars">
+        <div class="pillar">
+          <svg width="60" height="60" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="32" cy="32" r="24" fill="none" stroke="#C9A86E" stroke-width="0.9"/><path d="M20 24 C24 22 28 22 32 25 C36 22 40 22 44 24 V41 C40 39 36 39 32 42 C28 39 24 39 20 41 Z" fill="none" stroke="#C9A86E" stroke-width="2" stroke-linejoin="round"/><path d="M32 25 V42" stroke="#C9A86E" stroke-width="2"/></svg>
+          <h3>Financial literacy</h3>
+          <p>Understand your money and your options, in plain language, before you decide anything.</p>
+          <ul class="ticks"><li>Clear explanations, in plain language</li><li>Answers to every question, with no jargon</li><li>Guides on RRSPs, TFSAs and insurance</li></ul>
+        </div>
+        <div class="pillar">
+          <svg width="60" height="60" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="32" cy="32" r="24" fill="none" stroke="#C9A86E" stroke-width="0.9"/><path d="M32 44 V28" stroke="#C9A86E" stroke-width="2" stroke-linecap="round"/><path d="M32 34 C26.5 33.5 23.5 29.5 23 25.5 C27.5 25.5 31 29 32 34 Z" fill="#C9A86E"/><path d="M32 30 C37 29.5 40.5 25.5 41 21 C36.5 21 33 24.5 32 30 Z" fill="#C9A86E"/></svg>
+          <h3>Investment growth</h3>
+          <p>A savings strategy built around your goals, your timeline and your comfort with risk.</p>
+          <ul class="ticks"><li>Clear goals for retirement and education</li><li>Savings that can grow and are protected</li><li>Regular check-ins on your progress</li></ul>
+        </div>
+        <div class="pillar">
+          <svg width="60" height="60" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="32" cy="32" r="24" fill="none" stroke="#C9A86E" stroke-width="0.9"/><path d="M32 19 L43 23 V31 C43 38 38.5 42.5 32 45 C25.5 42.5 21 38 21 31 V23 Z" fill="none" stroke="#C9A86E" stroke-width="2" stroke-linejoin="round"/><path d="M27.5 31.5 L31 35 L37 28.5" fill="none" stroke="#C9A86E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h3>Protection</h3>
+          <p>Cover that keeps your family and your income safe when the unexpected happens.</p>
+          <ul class="ticks"><li>A full review of the gaps in your cover</li><li>Life, critical illness and disability options</li><li>Updates as your family and work change</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Meet Hanieh -->
+  <section class="section" id="about" aria-labelledby="meet">
+    <div class="wrap about-row">
+      <div class="framed about-photo" data-reveal>
+        <div class="frame reveal-frame" aria-hidden="true"></div>
+        <div class="clip reveal">
+          <Image src={office} alt="Hanieh Khakbiz at her desk in downtown Vancouver"
+            widths={[360, 480, 800]} sizes="(max-width: 560px) 92vw, 400px" format="webp" quality={78} />
+        </div>
+      </div>
+      <div class="about-copy">
+        <p class="eyebrow">About</p>
+        <h2 id="meet" class="h2">Meet Hanieh</h2>
+        <p>After working in the school district for several years, I noticed how important financial education is and how many people lack access to it. This inspired me to pursue my passion for helping individuals and families better understand and manage their finances.</p>
+        <p>Today, as a licensed life insurance agent in Vancouver, I support families in different areas of financial planning, including protecting their wealth, preparing for retirement, planning for their children's education, and building savings toward purchasing their first home.</p>
+        <p class="pull">Feel free to reach out. The first step toward a better financial future is simply starting a conversation!</p>
+        <a href="/about/" style="font-weight: 600; text-underline-offset: 4px">More about Hanieh →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews (hidden until there are reviews or a Google review link) -->
+  {showReviews && <Reviews />}
+
+  <!-- FAQ -->
+  <section class="section faq" id="faq" aria-labelledby="faq-h">
+    <div style="max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+      <h2 id="faq-h" class="h2">Common questions</h2>
+      <div class="faq-list">
+        {faqs.map((f, i) => (
+          <details open={i === 0}><summary><h3 class="faq-q">{f.q}</h3></summary><p>{f.a}</p></details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact: Calendly + form -->
+  <section class="section contact on-navy" id="contact" aria-labelledby="cta">
+    <div class="wrap" style="display: flex; flex-direction: column; gap: 48px">
+      <div style="display: flex; flex-direction: column; gap: 12px; max-width: 680px">
+        <p class="eyebrow">Contact</p>
+        <h2 id="cta" class="h2" style="font-size: clamp(34px, 4.4vw, 48px)">Book a free call</h2>
+        <p class="intro">Pick a time that suits you, or send a message and I'll get back to you within one business day. There's no obligation.</p>
+      </div>
+
+      <ContactTools />
+    </div>
+  </section>
+</Base>
+
+<script>
+  // ── Meet Hanieh photo: reveal when it scrolls into view ──
+  const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); } });
+    }, { threshold: 0.25 });
+    revealEls.forEach((el) => io.observe(el));
+  } else revealEls.forEach((el) => el.classList.add('in-view'));
+</script>

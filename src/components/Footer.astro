@@ -1,0 +1,40 @@
+---
+import Logo from './Logo.astro';
+import { SITE } from '../site.config';
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div style="flex-basis: 260px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <Logo size={44} light />
+          <p style="color: #fff; font-family: Lora, Georgia, serif; font-size: 22px">{SITE.name}</p>
+        </div>
+        <p>{SITE.address.street}<br />{SITE.address.city}, {SITE.address.region} {SITE.address.postal}</p>
+        <p>
+          <a href={`tel:${SITE.phoneHref}`}>Office {SITE.phone}</a><br />
+          <a href={`tel:${SITE.mobileHref}`}>Mobile {SITE.mobile}</a><br />
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </p>
+      </div>
+      <div>
+        <p class="head">Hours</p>
+        <p>Monday to Friday, 9:00 to 19:00<br />Saturday, 9:00 to 13:00</p>
+      </div>
+      <div>
+        <p class="head">Services</p>
+        <span>Life insurance</span>
+        <span>Living benefits</span>
+        <span>Investments and retirement planning</span>
+        <span>Post-secondary funding</span>
+      </div>
+      <div>
+        <p class="head">Company</p>
+        <a href="/about/">About Hanieh</a>
+        <a href="/contact/">Contact</a>
+        <a href="/#faq">Common questions</a>
+        <a href="/privacy/">Privacy policy</a>
+      </div>
+    </div>
+  </div>
+</footer>

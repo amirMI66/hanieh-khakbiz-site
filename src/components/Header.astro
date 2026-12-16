@@ -1,0 +1,35 @@
+---
+import Logo from './Logo.astro';
+interface Props { current?: string }
+const { current = '' } = Astro.props;
+const nav = [
+  { href: '/#services', label: 'Services', key: 'services' },
+  { href: '/about/', label: 'About', key: 'about' },
+];
+---
+<header class="site-header" id="site-header">
+  <div class="wrap header-row">
+    <a href="/" class="brand" aria-label="Hanieh Khakbiz, home"><Logo /><span>Hanieh Khakbiz</span></a>
+    <nav class="main-nav" id="main-nav" aria-label="Main">
+      {nav.map((n) => <a href={n.href} aria-current={current === n.key ? 'page' : undefined}>{n.label}</a>)}
+      <a href="/contact/" class="nav-only-mobile" aria-current={current === 'contact' ? 'page' : undefined}>Contact</a>
+    </nav>
+    <div class="header-actions">
+      <a href="/contact/" class="btn btn-outline btn-sm" aria-current={current === 'contact' ? 'page' : undefined}>Contact</a>
+      <a href="/contact/#book" class="btn btn-gold btn-sm">Book a free call</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#13233D" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<script>
+  const header = document.getElementById('site-header')!;
+  const btn = header.querySelector<HTMLButtonElement>('.menu-toggle')!;
+  btn.addEventListener('click', () => {
+    const open = header.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  header.querySelectorAll('.main-nav a').forEach((a) =>
+    a.addEventListener('click', () => { header.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }));
+</script>

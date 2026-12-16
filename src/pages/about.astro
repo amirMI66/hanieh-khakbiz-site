@@ -1,0 +1,123 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+import office from '../assets/hanieh-office.jpg';
+import { REVIEWS } from '../data/reviews';
+
+// Two short quotes from her Google reviews (shortened, wording unchanged).
+const quotes = [
+  { name: 'Alireza A.', text: 'Hanieh is incredibly patient and knowledgeable. She takes the time to explain everything clearly and makes sure you understand all your options.' },
+  { name: 'Maryam A.', text: 'She took the time to explain everything thoroughly, answered all my questions and helped me understand my options.' },
+].filter((q) => REVIEWS.some((r) => r.name === q.name));
+
+const steps = [
+  ['A free 30-minute call', "We talk about your family, your income and your goals. There's no cost and no obligation."],
+  ['A plan in plain language', 'I explain your options for insurance and savings, answer every question and put my recommendation in writing.'],
+  ['Check-ins as life changes', 'A new home, a new baby or a new job can change what you need. I follow up so your plan keeps up.'],
+];
+
+const aboutPage = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  '@id': `${SITE.url}/about/#webpage`,
+  name: 'About Hanieh Khakbiz',
+  url: `${SITE.url}/about/`,
+  isPartOf: { '@id': `${SITE.url}/#website` },
+  mainEntity: { '@id': `${SITE.url}/#hanieh` },
+  primaryImageOfPage: new URL(office.src, SITE.url).href,
+};
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.url}/about/` },
+  ],
+};
+---
+<Base
+  title="About Hanieh Khakbiz | Licensed Life Insurance Agent in Vancouver"
+  description="Meet Hanieh Khakbiz, a licensed life insurance agent in Vancouver helping families in BC and Ontario protect their income, plan for retirement and save for their children's education."
+  path="/about/"
+  current="about"
+  schema={[aboutPage, breadcrumbs]}
+>
+  <section class="hero" id="top">
+    <div class="wrap hero-row" style="padding-top: 72px; padding-bottom: 80px">
+      <div class="hero-copy" style="gap: 24px">
+        <p class="eyebrow">About</p>
+        <h1>Meet Hanieh Khakbiz</h1>
+        <p class="lead" style="max-width: 540px">Licensed life insurance agent in Vancouver, BC. I help families in BC and Ontario protect their income, plan for retirement and save for their children's education.</p>
+        <div class="btn-row">
+          <a href="/contact/#book" class="btn btn-navy">Book a free call</a>
+          <a href="/#reviews" class="btn btn-outline">Read client reviews</a>
+        </div>
+      </div>
+      <div class="framed" style="flex-basis: 440px">
+        <div class="frame" aria-hidden="true"></div>
+        <div class="clip">
+          <Image src={office} alt="Hanieh Khakbiz at her desk in downtown Vancouver" class="about-hero-img"
+            widths={[360, 480, 720, 880]} sizes="(max-width: 560px) 92vw, 440px"
+            loading="eager" fetchpriority="high" format="webp" quality={78} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="story-h">
+    <div class="wrap split">
+      <div class="split-head">
+        <p class="eyebrow">My story</p>
+        <h2 id="story-h" class="h2">Why I do this work</h2>
+      </div>
+      <div class="split-body story">
+        <p>After working in the school district for several years, I noticed how important financial education is and how many people lack access to it. This inspired me to pursue my passion for helping individuals and families better understand and manage their finances.</p>
+        <p>Today, I support families in different areas of financial planning, including protecting their wealth, preparing for retirement, planning for their children's education, and building savings toward purchasing their first home.</p>
+        <p>Whether you simply want to understand where you currently stand financially or explore how to reach your future goals, I'd be happy to connect and help you find a path forward.</p>
+        <p>My goal is to be by your side for the long term, supporting and guiding you as your life evolves, your priorities change, and your financial needs grow. Life is full of changes, and I want to be someone you can count on through every stage of your journey.</p>
+        <p class="pull">Feel free to reach out. The first step toward a better financial future is simply starting a conversation!</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background: var(--stone)" aria-labelledby="how-h">
+    <div class="wrap" style="display: flex; flex-direction: column; gap: 40px">
+      <div style="display: flex; flex-direction: column; gap: 14px; max-width: 680px">
+        <p class="eyebrow">How I work</p>
+        <h2 id="how-h" class="h2">Simple, clear and no pressure</h2>
+      </div>
+      <ol class="steps">
+        {steps.map(([h, p], i) => (
+          <li><span class="num" aria-hidden="true">{i + 1}</span><h3>{h}</h3><p>{p}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {quotes.length > 0 && (
+    <section class="section quotes" aria-labelledby="q-h">
+      <div class="wrap" style="display: flex; flex-direction: column; gap: 36px">
+        <div class="quotes-head">
+          <div style="display: flex; flex-direction: column; gap: 14px"><p class="eyebrow">Reviews</p><h2 id="q-h" class="h2">In clients' words</h2></div>
+          <a href="/#reviews" style="font-weight: 700; text-underline-offset: 4px">Read all reviews →</a>
+        </div>
+        <div class="quote-row">
+          {quotes.map((q) => (
+            <figure class="quote"><span aria-hidden="true" class="qmark">“</span><blockquote>{q.text}</blockquote><figcaption><strong>{q.name}</strong> · Google review</figcaption></figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="cta-band on-navy" aria-labelledby="cta-h">
+    <div class="wrap cta-row">
+      <div style="display: flex; flex-direction: column; gap: 12px; max-width: 640px">
+        <h2 id="cta-h" class="h2" style="color: #fff">Let's talk about your plan</h2>
+        <p style="color: var(--on-navy); font-size: 19px">A free 30-minute call, in person or online.</p>
+      </div>
+      <a href="/contact/#book" class="btn btn-gold">Book a free call</a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,138 @@
+---
+// Booking calendar (Calendly) + contact form, shared by the home page and /contact/.
+// Calendly and Turnstile load only when this block is near the screen.
+import { SITE } from '../site.config';
+---
+<div class="contact-grid" id="contact-tools">
+  <div class="panel book">
+    <div>
+      <h3>Choose a time</h3>
+      <p class="sub">Free {SITE.callLength} call · phone or video</p>
+    </div>
+    <div class="calendly-slot" id="calendly-slot" data-url={SITE.calendlyUrl}>
+      {SITE.calendlyUrl
+        ? <><p id="cal-msg">Loading the booking calendar…</p><a class="btn btn-navy" href={SITE.calendlyUrl} target="_blank" rel="noopener">Open booking page</a></>
+        : <p>Booking calendar coming soon. Please send a message instead.</p>}
+    </div>
+    <p class="note">Times are shown in your local time zone. You'll get a confirmation email with a calendar invite.</p>
+  </div>
+
+  <form class="panel form" id="contact-form" novalidate>
+    <div>
+      <h3>Send a message</h3>
+      <p class="sub">Prefer to write first? I'll reply within one business day.</p>
+    </div>
+    <div class="two">
+      <label class="field">Full name<input type="text" name="name" autocomplete="name" required maxlength="120" /></label>
+      <label class="field"><span>Phone <span class="opt">(optional)</span></span><input type="tel" name="phone" autocomplete="tel" maxlength="40" /></label>
+    </div>
+    <label class="field">Email<input type="email" name="email" autocomplete="email" required maxlength="200" /></label>
+    <label class="field">What can I help with?
+      <select name="topic">
+        <option value="life">Life insurance</option>
+        <option value="living">Critical illness or disability insurance</option>
+        <option value="retirement">Investments and retirement planning</option>
+        <option value="resp">Post-secondary funding (RESP)</option>
+        <option value="other">Something else</option>
+      </select>
+    </label>
+    <label class="field">Message<textarea name="message" rows="4" maxlength="3000"></textarea></label>
+    <p class="note">Please don't include policy numbers, health details or other sensitive information.</p>
+    <label class="hp" aria-hidden="true">Company<input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
+    <label class="check"><input type="checkbox" name="consent" required /><span>I agree to be contacted by Hanieh Khakbiz about my enquiry, including a few follow-up emails. I can unsubscribe at any time. See the <a href="/privacy/">privacy policy</a>.</span></label>
+    <div id="turnstile-box" data-sitekey={SITE.turnstileSiteKey}></div>
+    <button type="submit" class="btn btn-gold">Send message</button>
+    <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+  </form>
+</div>
+
+<script>
+  // ── Load Calendly + Turnstile only when the booking block is near ──
+  const tools = document.getElementById('contact-tools')!;
+  let loaded = false;
+  function loadScript(src: string) {
+    return new Promise<void>((res, rej) => {
+      const s = document.createElement('script'); s.src = src; s.async = true;
+      s.onload = () => res(); s.onerror = () => rej(); document.head.appendChild(s);
+    });
+  }
+  async function loadContactTools() {
+    if (loaded) return; loaded = true;
+    const slot = document.getElementById('calendly-slot')!;
+    const url = slot.dataset.url;
+    if (url) {
+      // If the calendar hasn't appeared after 8 seconds, say so and point to the button.
+      const t = setTimeout(() => {
+        const m = document.getElementById('cal-msg');
+        if (m) m.textContent = "The calendar couldn't load here. Use the button to book in a new tab.";
+      }, 8000);
+      try {
+        await loadScript('https://assets.calendly.com/assets/external/widget.js');
+        clearTimeout(t);
+        slot.innerHTML = '';
+        slot.style.padding = '0'; slot.style.background = 'transparent';
+        // @ts-ignore Calendly global from widget.js
+        window.Calendly.initInlineWidget({
+          url: url + (url.includes('?') ? '&' : '?') + 'hide_gdpr_banner=1&primary_color=13233d',
+          parentElement: slot,
+        });
+      } catch {
+        clearTimeout(t);
+        const m = document.getElementById('cal-msg');
+        if (m) m.textContent = "The calendar couldn't load here. Use the button to book in a new tab.";
+      }
+    }
+    try {
+      await loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
+      const box = document.getElementById('turnstile-box')!;
+      // @ts-ignore Turnstile global
+      if (typeof window.turnstile?.render === 'function') window.turnstile.render(box, { sitekey: box.dataset.sitekey, theme: 'light', size: 'flexible' });
+    } catch { /* form will report the error on submit */ }
+  }
+  new IntersectionObserver((entries, obs) => {
+    if (entries.some((e) => e.isIntersecting)) { loadContactTools(); obs.disconnect(); }
+  }, { rootMargin: '800px 0px' }).observe(tools);
+  document.querySelectorAll('a[href="#contact"], a[href="/#contact"], a[href="/contact/"]').forEach((a) => a.addEventListener('click', loadContactTools));
+
+  // ── When someone books in the embedded calendar, tell our server ──
+  window.addEventListener('message', (e) => {
+    if (e.origin !== 'https://calendly.com') return;
+    if (e.data?.event === 'calendly.event_scheduled') {
+      const invitee = e.data.payload?.invitee?.uri;
+      if (invitee) fetch('/api/booking', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ invitee }) }).catch(() => {});
+    }
+  });
+
+  // ── Contact form ──
+  const form = document.getElementById('contact-form') as HTMLFormElement;
+  const status = document.getElementById('form-status')!;
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    status.className = 'form-status'; status.textContent = '';
+    if (!form.checkValidity()) {
+      status.classList.add('err');
+      status.textContent = 'Please add your name and a valid email, and tick the consent box.';
+      (form.querySelector(':invalid') as HTMLElement | null)?.focus();
+      return;
+    }
+    const data = Object.fromEntries(new FormData(form).entries());
+    const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
+    btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(out.error || 'Something went wrong.');
+      form.reset();
+      status.classList.add('ok');
+      status.textContent = 'Thank you! Your message is on its way. Check your inbox for a confirmation.';
+    } catch (err) {
+      status.classList.add('err');
+      const mail = document.querySelector('a[href^="mailto"]')?.textContent || 'us';
+      status.textContent = (err as Error).message + ' You can also email ' + mail + '.';
+    } finally {
+      btn.disabled = false; btn.textContent = 'Send message';
+      // @ts-ignore
+      window.turnstile?.reset?.();
+    }
+  });
+</script>

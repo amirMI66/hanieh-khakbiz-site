@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+import ContactTools from '../components/ContactTools.astro';
+
+
+const contactPage = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  '@id': `${SITE.url}/contact/#webpage`,
+  name: 'Contact Hanieh Khakbiz',
+  url: `${SITE.url}/contact/`,
+  isPartOf: { '@id': `${SITE.url}/#website` },
+  about: { '@id': `${SITE.url}/#business` },
+};
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Contact', item: `${SITE.url}/contact/` },
+  ],
+};
+const icons = {
+  call: '<path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5L16 13l4 1.5v3A2 2 0 0 1 18 19.5 15.5 15.5 0 0 1 4.5 6 2 2 0 0 1 6.5 4z"/>',
+  email: '<rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M4 7l8 6 8-6"/>',
+  office: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+  hours: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+};
+---
+<Base
+  title="Contact Hanieh Khakbiz | Life Insurance Agent in Vancouver"
+  description="Book a free 30-minute call with Hanieh Khakbiz, licensed life insurance agent in downtown Vancouver, or send a message. Replies within one business day."
+  path="/contact/"
+  current="contact"
+  schema={[contactPage, breadcrumbs]}
+>
+  <section class="hero" id="top">
+    <div class="wrap" style="padding: 72px 24px 56px; display: flex; flex-direction: column; gap: 22px">
+      <p class="eyebrow">Contact</p>
+      <h1>Contact Hanieh</h1>
+      <p class="lead" style="max-width: 640px">Book a free 30-minute call or send a message. I reply within one business day.</p>
+      <div class="info-cards">
+        <div class="info-card">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7E5F2C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons.call} />
+          <strong>Call</strong>
+          <span>Office <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a><br />Mobile <a href={`tel:${SITE.mobileHref}`}>{SITE.mobile}</a></span>
+        </div>
+        <div class="info-card">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7E5F2C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons.email} />
+          <strong>Email</strong>
+          <span><a href={`mailto:${SITE.email}`}>{SITE.email}</a></span>
+        </div>
+        <div class="info-card">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7E5F2C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons.office} />
+          <strong>Office</strong>
+          <span>Suite 2650, 1075 West Georgia Street<br />Vancouver, BC V6E 3C9</span>
+        </div>
+        <div class="info-card">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7E5F2C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons.hours} />
+          <strong>Hours</strong>
+          <span>Mon to Fri, 9:00 to 19:00<br />Saturday, 9:00 to 13:00</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="book" style="background: var(--stone); border-top: 1px solid var(--line); padding-top: 80px" aria-labelledby="book-h">
+    <div class="wrap" style="display: flex; flex-direction: column; gap: 32px">
+      <h2 id="book-h" class="h2">Book a call or send a message</h2>
+      <ContactTools />
+    </div>
+  </section>
+
+</Base>
+

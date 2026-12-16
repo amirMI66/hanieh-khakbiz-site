@@ -1,0 +1,183 @@
+---
+// Overlapping review carousel: one card in front, neighbours tucked behind.
+import { REVIEWS } from '../data/reviews';
+import { SITE } from '../site.config';
+
+const pid = SITE.googlePlaceId;
+const writeUrl = SITE.googleWriteReviewUrl || (pid ? `https://search.google.com/local/writereview?placeid=${pid}` : '');
+const allUrl = SITE.googleReviewsUrl || (pid ? `https://search.google.com/local/reviews?placeid=${pid}` : '');
+const has = REVIEWS.length > 0;
+const many = REVIEWS.length > 1;
+const initial = (n: string) => n.trim().charAt(0).toUpperCase();
+const starPath = 'M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z';
+const n = REVIEWS.length;
+// starting position of each card relative to the first one
+const pos = (j: number) => { const d = ((j % n) + n) % n; return d <= Math.floor(n / 2) ? d : d - n; };
+---
+<section class="section reviews" id="reviews" aria-labelledby="reviews-h">
+  <div class="wrap rv-wrap">
+    <div class="rv-head">
+      <p class="eyebrow rv-eyebrow">Reviews</p>
+      <h2 id="reviews-h" class="h2">What clients say</h2>
+      {!has && <p class="rv-invite">Worked with Hanieh? Your review helps other families find clear, honest advice.</p>}
+    </div>
+
+    {has && (
+      <div class="rv-carousel" role="region" aria-roledescription="carousel" aria-label="Client reviews" tabindex="0">
+        <div class="rv-stage" id="rv-stage">
+          {REVIEWS.map((r, j) => (
+            <article class="rv-card" data-i={j} data-pos={pos(j)} aria-roledescription="slide" aria-label={`Review ${j + 1} of ${n}`}
+              aria-hidden={pos(j) !== 0 ? 'true' : undefined} lang={r.lang ?? 'en'} dir={r.lang === 'fa' ? 'rtl' : 'ltr'}>
+              <span class="rv-avatar" aria-hidden="true">{initial(r.name)}</span>
+              <strong class="rv-name">{r.name}</strong>
+              <small class="rv-meta">Google review · {r.date}</small>
+              <span class="stars" role="img" aria-label={`${r.rating} out of 5 stars`}>
+                {[1, 2, 3, 4, 5].map((s) => <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d={starPath} fill={s <= r.rating ? '#B9975B' : '#D9D2C5'} /></svg>)}
+              </span>
+              <span class="rv-rule" aria-hidden="true"></span>
+              <span class="rv-quote" aria-hidden="true">“</span>
+              <p class="rv-text">{r.text}</p>
+              <button type="button" class="rv-more" hidden>Read more</button>
+            </article>
+          ))}
+          {many && <>
+            <button type="button" class="rv-arrow prev" data-dir="-1" aria-label="Previous review">←</button>
+            <button type="button" class="rv-arrow next" data-dir="1" aria-label="Next review">→</button>
+          </>}
+        </div>
+        {many && (
+          <div class="rv-dots">
+            {REVIEWS.map((_, j) => <button type="button" class={`rv-dot ${j === 0 ? 'on' : ''}`} data-go={j} aria-label={`Show review ${j + 1}`} aria-current={j === 0 ? 'true' : undefined}></button>)}
+          </div>
+        )}
+        <p class="sr-only" aria-live="polite" id="rv-live"></p>
+      </div>
+    )}
+
+    {(allUrl || writeUrl) && (
+      <div class="btn-row rv-actions">
+        {has && allUrl && <a class="btn btn-outline" href={allUrl} target="_blank" rel="noopener">See all reviews on Google</a>}
+        {writeUrl && (
+          <a class="btn btn-gold" href={writeUrl} target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="margin-right: 8px"><path d={starPath} fill="#13233D" /></svg>
+            Write a review
+          </a>
+        )}
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .reviews { background: linear-gradient(180deg, #fff 0%, var(--stone) 100%); border-top: 1px solid var(--line); overflow: hidden; }
+  .rv-wrap { display: flex; flex-direction: column; align-items: center; gap: 36px; text-align: center; }
+  .rv-head { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 640px; }
+  .rv-eyebrow::after { content: ''; width: 40px; height: 1px; background: var(--gold); }
+  .rv-invite { color: var(--muted); font-size: 18px; }
+  .stars { display: inline-flex; gap: 2px; flex: 0 0 auto; }
+
+  .rv-carousel { width: 100%; outline: none; }
+  .rv-stage { position: relative; height: 530px; max-width: 900px; margin: 0 auto; touch-action: pan-y; }
+  .rv-card {
+    position: absolute; top: 20px; left: 50%; width: min(330px, 72%); height: 480px;
+    background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: 8px;
+    padding: 34px 28px 30px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+    transition: transform .7s cubic-bezier(.2,.7,.2,1), opacity .7s ease, box-shadow .7s ease;
+    will-change: transform; user-select: none;
+  }
+  .rv-card[data-pos='0']  { transform: translateX(-50%) scale(1); opacity: 1; z-index: 3; box-shadow: 0 30px 60px rgba(19,35,61,.18); }
+  .rv-card[data-pos='-1'] { transform: translateX(calc(-50% - 72%)) scale(.86); opacity: .6; z-index: 2; box-shadow: 0 10px 24px rgba(19,35,61,.06); cursor: pointer; }
+  .rv-card[data-pos='1']  { transform: translateX(calc(-50% + 72%)) scale(.86); opacity: .6; z-index: 2; box-shadow: 0 10px 24px rgba(19,35,61,.06); cursor: pointer; }
+  .rv-card[data-pos='-2'] { transform: translateX(calc(-50% - 120%)) scale(.72); opacity: 0; z-index: 1; pointer-events: none; }
+  .rv-card[data-pos='2']  { transform: translateX(calc(-50% + 120%)) scale(.72); opacity: 0; z-index: 1; pointer-events: none; }
+  .rv-card[data-hidden]   { transform: translateX(-50%) scale(.6); opacity: 0; z-index: 0; pointer-events: none; }
+
+  .rv-avatar { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 50%; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font-family: Lora, Georgia, serif; font-size: 26px; box-shadow: 0 0 0 4px #fff, 0 0 0 5px var(--gold-pale); }
+  .rv-name { font-size: 18px; margin-top: 6px; }
+  .rv-meta { font-size: 13px; color: #6B7482; margin-top: -8px; }
+  .rv-rule { width: 40px; height: 1px; background: var(--gold-pale); margin: 6px 0; }
+  .rv-quote { font-family: Lora, Georgia, serif; font-size: 56px; line-height: .5; color: var(--gold-pale); height: 20px; }
+  .rv-text { color: var(--muted); font-size: 16px; line-height: 1.7; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+  .rv-card.open { height: auto; }
+  .rv-card.open .rv-text { display: block; -webkit-line-clamp: unset; overflow: visible; }
+  .rv-stage { transition: height .4s ease; }
+  .rv-more { border: 0; background: none; padding: 4px 8px; margin-top: auto; font: inherit; font-size: 14px; font-weight: 700; color: var(--gold-text); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .rv-card:not([data-pos='0']) .rv-more { visibility: hidden; }
+
+  .rv-arrow { position: absolute; top: 237px; z-index: 6; width: 56px; height: 56px; border-radius: 50%;
+    border: 1.5px solid var(--navy); background: #fff; color: var(--navy); font-size: 22px; cursor: pointer;
+    box-shadow: 0 10px 24px rgba(19,35,61,.12); transition: background .25s, color .25s; }
+  .rv-arrow:hover, .rv-arrow.next { background: var(--navy); color: #fff; }
+  .rv-arrow.next:hover { background: #1c3256; }
+  .rv-arrow.prev { left: 0; } .rv-arrow.next { right: 0; }
+  .rv-dots { display: flex; justify-content: center; gap: 2px; margin-top: 8px; }
+  .rv-dot { width: 20px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: width .4s; }
+  .rv-dot::before { content: ''; width: 8px; height: 8px; border-radius: 999px; background: #D9D2C5; transition: width .4s, background .4s; }
+  .rv-dot.on { width: 36px; }
+  .rv-dot.on::before { width: 28px; background: var(--navy); }
+
+  @media (max-width: 760px) {
+    .rv-stage { height: 520px; }
+    .rv-card { width: 76%; height: 470px; padding: 30px 22px 26px; }
+    .rv-card[data-pos='-1'] { transform: translateX(calc(-50% - 34%)) scale(.86); opacity: .35; }
+    .rv-card[data-pos='1']  { transform: translateX(calc(-50% + 34%)) scale(.86); opacity: .35; }
+    .rv-arrow { top: auto; bottom: -58px; transform: none; width: 48px; height: 48px; font-size: 20px; }
+    .rv-arrow.prev { left: calc(50% - 130px); } .rv-arrow.next { right: calc(50% - 130px); }
+    .rv-dots { margin-top: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rv-card { transition: none; } }
+</style>
+
+<script>
+  const stage = document.getElementById('rv-stage');
+  if (stage) {
+    const cards = [...stage.querySelectorAll<HTMLElement>('.rv-card')];
+    const dots = [...document.querySelectorAll<HTMLButtonElement>('.rv-dot')];
+    const live = document.getElementById('rv-live')!;
+    const n = cards.length;
+    let cur = 0;
+    const rel = (j: number) => { const d = (((j - cur) % n) + n) % n; return d <= Math.floor(n / 2) ? d : d - n; };
+    const baseH = stage.offsetHeight;
+    cards.forEach((c) => {
+      const t = c.querySelector<HTMLElement>('.rv-text')!;
+      const more = c.querySelector<HTMLButtonElement>('.rv-more')!;
+      if (t.scrollHeight > t.clientHeight + 2) more.hidden = false;
+      more.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = c.classList.toggle('open');
+        more.textContent = open ? 'Show less' : 'Read more';
+        stage.style.height = open ? `${Math.max(baseH, c.offsetHeight + 50)}px` : '';
+      });
+    });
+    function show(i: number) {
+      cards.forEach((c) => { c.classList.remove('open'); const m = c.querySelector('.rv-more'); if (m) m.textContent = 'Read more'; });
+      stage.style.height = '';
+      cur = ((i % n) + n) % n;
+      cards.forEach((c, j) => {
+        const p = rel(j);
+        if (Math.abs(p) <= 2) { c.dataset.pos = String(p); delete c.dataset.hidden; }
+        else { c.dataset.pos = ''; c.dataset.hidden = ''; }
+        if (p === 0) c.removeAttribute('aria-hidden'); else c.setAttribute('aria-hidden', 'true');
+      });
+      dots.forEach((d, j) => { d.classList.toggle('on', j === cur); d.toggleAttribute('aria-current', j === cur); });
+      live.textContent = `Review ${cur + 1} of ${n}`;
+    }
+    stage.querySelectorAll<HTMLButtonElement>('.rv-arrow').forEach((b) => b.addEventListener('click', () => show(cur + Number(b.dataset.dir))));
+    dots.forEach((d) => d.addEventListener('click', () => show(Number(d.dataset.go))));
+    cards.forEach((c, j) => c.addEventListener('click', () => { if (rel(j) !== 0) show(j); }));
+    stage.closest('.rv-carousel')!.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      if (k === 'ArrowRight') { e.preventDefault(); show(cur + 1); }
+      if (k === 'ArrowLeft') { e.preventDefault(); show(cur - 1); }
+    });
+    // swipe on phones
+    let x0: number | null = null;
+    stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+    stage.addEventListener('pointerup', (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+    });
+    show(0);
+  }
+</script>

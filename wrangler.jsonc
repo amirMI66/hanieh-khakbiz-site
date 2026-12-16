@@ -1,0 +1,58 @@
+{
+  // Cloudflare settings for Hanieh's website.
+  // Lines marked TODO need your real values before going live.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "hanieh-khakbiz",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // The built website (from `npm run build`) is served from ./dist.
+  // Requests to /api, /admin and /u go to our code first.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/u/*", "/m/*"]
+  },
+
+  // Leads database
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hanieh-leads",
+      "database_id": "6fc78851-ed76-4406-a213-18f4b91b929c", // created Dec 16, tables already set up
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Free AI for the chatbot (10,000 "neurons" a day)
+  "ai": { "binding": "AI" },
+
+  // Every hour: check Calendly, send reminders and follow-ups
+  "triggers": { "crons": ["7 * * * *"] },
+
+  // Your domain (TODO: uncomment once the domain is in your Cloudflare account)
+  // "routes": [
+  //   { "pattern": "haniehkhakbiz.ca", "custom_domain": true },
+  //   { "pattern": "www.haniehkhakbiz.ca", "custom_domain": true }
+  // ],
+
+  "observability": { "enabled": true },
+
+  "vars": {
+    "SITE_URL": "https://haniehkhakbiz.ca",                        // TODO
+    "FROM_EMAIL": "Hanieh Khakbiz <contact@haniehkhakbiz.ca>",      // TODO
+    "REPLY_TO": "contact@haniehkhakbiz.ca",                         // TODO
+    "NOTIFY_EMAIL": "Hkhakbiz332uyc@wfgmail.ca, Hanieh.khakbiz6@gmail.com",   // lead alerts, booking alerts and the 8 am list
+    "FORWARD_TO": "Hkhakbiz332uyc@wfgmail.ca, Hanieh.khakbiz6@gmail.com",     // emails to contact@ (both must be verified in Email Routing)
+    "CALENDLY_URL": "https://calendly.com/hanieh-khakbiz/30min",
+    "TIMEZONE": "America/Vancouver",
+    "BUSINESS_ADDRESS": "1075 West Georgia Street, Suite 2650, Vancouver, BC V6E 3C9",
+    "CHAT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "CHAT_DAILY_LIMIT_PER_VISITOR": "25",
+    "CHAT_DAILY_LIMIT_TOTAL": "400",
+    "ACCESS_TEAM_DOMAIN": "",                                        // TODO: e.g. https://yourteam.cloudflareaccess.com
+    "ACCESS_AUD": ""                                                 // TODO: from the Access application
+  }
+}

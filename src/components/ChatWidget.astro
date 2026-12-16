@@ -1,0 +1,391 @@
+---
+// Floating "Ask a question" assistant. Nothing loads until it's opened,
+// so it has no effect on page speed.
+import { SITE } from '../site.config';
+import { FAQS } from '../data/faqs';
+
+// Built-in answers, used when the AI assistant is unavailable (or in previews).
+const BOOK = '[book a free call]';
+const TOPICS = [['life', 'Life insurance'], ['living', 'Critical illness or disability'], ['retirement', 'Investments and retirement'], ['resp', 'RESP / post-secondary funding'], ['other', 'Something else']];
+const KB = [
+  { k: ['service', 'services', 'offer', 'provide', 'products', 'help with', 'what do you do', 'specialize'],
+    a: `Hanieh helps families with life insurance, living benefits (critical illness and disability insurance), investments and retirement planning (RRSP, TFSA, FHSA and RDSP, with segregated funds), and RESP savings for post-secondary education. To talk about what fits you, ${BOOK}.` },
+  { k: ['resp', 'education', 'university', 'college', 'post-secondary', 'grant', 'cesg', 'child'],
+    a: `Hanieh helps families set up RESP savings for college, university or trade school, including claiming the Canada Education Savings Grant and the BC grant. To plan for your children, ${BOOK}.` },
+  { k: ['price', 'premium', 'how much is', 'how much does', 'cost of insurance', 'insurance cost', 'expensive', 'cheap', 'quote', 'per month', 'monthly'],
+    a: `The price of insurance depends on your age, health, the type of cover and the amount, so I can't give a number here. Hanieh can give you a personal quote on a free, no-obligation call: ${BOOK}.` },
+  { k: ['fee', 'fees', 'charge', 'pay you', 'commission', 'free', 'cost to work', 'how are you paid'],
+    a: FAQS.find((f) => f.q.startsWith('How much does it cost'))?.a ?? '' },
+  { k: ['book', 'appointment', 'meeting', 'schedule', 'calendar', 'call you', 'talk to', 'consultation'],
+    a: `You can pick a time on the Contact page. The first call is free, about 30 minutes, by phone or video. ${BOOK}` },
+  { k: ['phone', 'number', 'call', 'office', 'where', 'address', 'location', 'located', 'hours', 'open', 'downtown', 'online', 'video', 'zoom'],
+    a: 'Hanieh\'s office is at 1075 West Georgia Street, Suite 2650, in downtown Vancouver. Hours are Monday to Friday 9:00 to 19:00 and Saturday 9:00 to 13:00. Meetings can also be by phone or video. You can call the office at (604) 363-3644 or her mobile at (778) 997-0962.' },
+  { k: ['hi', 'hello', 'hey', 'good morning'],
+    a: 'Hi! Ask me about Hanieh\'s services, how she works, or booking a call.' },
+  ...FAQS.map((f) => ({ k: f.q.toLowerCase().replace(/[?,']/g, '').split(/\s+/).filter((w) => w.length > 4), a: f.a })),
+];
+---
+<script type="application/json" id="chat-kb" set:html={JSON.stringify(KB)}></script>
+<div id="chat" class="chat" data-booking="/contact/#book" data-sitekey={SITE.turnstileSiteKey}>
+  <button id="chat-open" class="chat-fab" type="button" aria-expanded="false" aria-controls="chat-panel">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" stroke-linejoin="round"/></svg>
+    <span>Ask a question</span>
+  </button>
+  <section id="chat-panel" class="chat-panel" role="dialog" aria-label="Chat with Hanieh's assistant" hidden>
+    <header class="chat-head">
+      <div class="chat-who">
+        <span class="chat-dot" id="chat-dot" aria-hidden="true"></span>
+        <div><strong id="chat-title">Questions? Ask here</strong><span id="chat-sub">Automated assistant · general information only</span></div>
+      </div>
+      <div class="chat-head-btns">
+        <button id="chat-end" type="button" class="chat-end" hidden>End chat</button>
+        <button id="chat-close" type="button" aria-label="Close chat">×</button>
+      </div>
+    </header>
+    <div id="chat-log" class="chat-log" aria-live="polite">
+      <div class="msg bot">Hi! 👋 I'm Hanieh's assistant. I can answer general questions, help you get a free quote, or connect you with Hanieh.</div>
+      <div class="chips" id="chips-start">
+        <button type="button" class="chip primary" data-act="quote">📋 Get a free quote</button>
+        <button type="button" class="chip" data-act="live">💬 Talk to Hanieh</button>
+        <button type="button" class="chip" data-act="book">📅 Book a free call</button>
+        <button type="button" class="chip" data-ask="What does life insurance cover, and how much do I need?">🛡️ Life insurance</button>
+        <button type="button" class="chip" data-ask="Is critical illness insurance worth it?">🩺 Critical illness</button>
+        <button type="button" class="chip" data-ask="How can you help me plan for retirement with an RRSP or TFSA?">📈 Retirement & RRSP</button>
+      </div>
+    </div>
+    <form id="chat-form" class="chat-form">
+      <label for="chat-input" class="sr-only">Your message</label>
+      <input id="chat-input" name="q" autocomplete="off" maxlength="500" placeholder="Type your question…" required />
+      <button type="submit" aria-label="Send">→</button>
+    </form>
+    <p class="chat-foot" id="chat-foot">General information only, not advice. Please don't share health or financial details here. <a href="/privacy/">Privacy</a></p>
+  </section>
+</div>
+
+<template id="tpl-lead">
+  <form class="chat-card" novalidate>
+    <strong class="cc-title"></strong>
+    <p class="cc-sub"></p>
+    <input name="name" placeholder="Your name" autocomplete="name" required maxlength="120" />
+    <input name="email" type="email" placeholder="Email" autocomplete="email" required maxlength="200" />
+    <input name="phone" type="tel" placeholder="Phone (optional)" autocomplete="tel" maxlength="40" />
+    <select name="topic">{TOPICS.map(([v, l]) => <option value={v}>{l}</option>)}</select>
+    <textarea name="message" rows="2" placeholder="Your question (optional)" maxlength="1000"></textarea>
+    <input name="company" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <label class="cc-consent"><input type="checkbox" name="consent" required /><span>I agree to be contacted by Hanieh Khakbiz about my enquiry. I can unsubscribe any time.</span></label>
+    <div class="cc-ts"></div>
+    <button type="submit" class="cc-submit"></button>
+    <p class="cc-err" role="alert"></p>
+  </form>
+</template>
+
+<style is:global>
+  /* global because messages are added by script */
+  .chat { position: fixed; right: 20px; bottom: 20px; z-index: 50; font-size: 15px; }
+  .chat-fab { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--navy); color: #fff; font: inherit; font-weight: 700; box-shadow: 0 12px 30px rgba(19,35,61,.3); cursor: pointer; }
+  .chat-fab:hover { background: #1c3256; }
+  .chat-fab { position: relative; }
+  .chat-fab.ping::after { content: ''; position: absolute; top: 4px; right: 6px; width: 12px; height: 12px; border-radius: 50%; background: #4ADE80; border: 2px solid #fff; }
+  .chat-panel { position: absolute; right: 0; bottom: 0; width: min(390px, calc(100vw - 40px)); height: min(620px, calc(100vh - 40px)); background: #fff; border-radius: 10px; box-shadow: 0 24px 60px rgba(19,35,61,.3); display: flex; flex-direction: column; overflow: hidden; }
+  .chat-panel[hidden] { display: none; }
+  .chat-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; background: var(--navy); color: #fff; border-top: 3px solid var(--gold); }
+  .chat-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .chat-who > div { display: flex; flex-direction: column; min-width: 0; }
+  .chat-who span#chat-sub { font-size: 12px; color: var(--on-navy); }
+  .chat-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold-light); flex: 0 0 auto; }
+  .chat-dot.live { background: #4ADE80; box-shadow: 0 0 0 3px rgba(74,222,128,.25); }
+  .chat-head-btns { display: flex; align-items: center; gap: 4px; }
+  .chat-head button#chat-close { background: none; border: 0; color: #fff; font-size: 28px; line-height: 1; cursor: pointer; width: 40px; height: 40px; }
+  .chat-end { background: rgba(255,255,255,.12); border: 0; color: #fff; font: inherit; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+  .chat-log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--stone); }
+  .chat .msg { max-width: 88%; padding: 10px 14px; border-radius: 12px; line-height: 1.5; white-space: pre-wrap; }
+  .chat .msg.bot { background: #fff; border: 1px solid var(--line); align-self: flex-start; }
+  .chat .msg.hanieh { background: #fff; border: 1px solid var(--gold-pale); border-left: 3px solid var(--gold); align-self: flex-start; }
+  .chat .msg.hanieh::before { content: 'Hanieh'; display: block; font-size: 11px; font-weight: 700; color: var(--gold-text); margin-bottom: 2px; }
+  .chat .msg.user { background: var(--navy); color: #fff; align-self: flex-end; }
+  .chat .msg.sys { align-self: center; background: none; color: #6B7482; font-size: 12.5px; text-align: center; padding: 2px 8px; }
+  .chat .msg.typing { color: #6B7482; font-style: italic; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--gold); background: #fff; color: var(--navy); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .chip:hover { background: var(--gold-wash); }
+  .chip.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .chip.primary:hover { background: #1c3256; }
+  .chat-card { align-self: stretch; background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--gold); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .chat-card .cc-title { color: var(--navy); }
+  .chat-card .cc-sub { font-size: 13px; color: var(--muted); margin: -4px 0 2px; }
+  .chat-card input:not([type=checkbox]), .chat-card select, .chat-card textarea { font: inherit; font-size: 14.5px; padding: 9px 10px; border: 1px solid #CDD3DC; border-radius: 6px; width: 100%; box-sizing: border-box; background: #fff; }
+  .chat-card textarea { resize: vertical; }
+  .cc-consent { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--muted); }
+  .cc-consent input { margin-top: 3px; accent-color: var(--navy); }
+  .cc-submit { border: 0; border-radius: 6px; background: var(--gold); color: var(--navy); font: inherit; font-weight: 700; padding: 11px; cursor: pointer; }
+  .cc-submit:disabled { opacity: .6; cursor: default; }
+  .cc-err { color: #A33A2B; font-size: 13px; margin: 0; }
+  .cc-err:empty { display: none; }
+  .chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+  .chat-form input { flex: 1; min-height: 44px; padding: 0 12px; border: 1px solid #CDD3DC; border-radius: 6px; font: inherit; }
+  .chat-form button { width: 48px; border: 0; border-radius: 6px; background: var(--gold); color: var(--navy); font-size: 20px; font-weight: 700; cursor: pointer; }
+  .chat-foot { font-size: 11px; color: #6B7482; padding: 0 12px 10px; margin: 0; }
+  @media (max-width: 560px) { .chat-fab span { display: none; } .chat-fab { width: 56px; padding: 0; justify-content: center; } }
+</style>
+
+<script>
+  type Msg = { role: 'user' | 'assistant'; content: string };
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const root = $('chat');
+  const fab = $<HTMLButtonElement>('chat-open');
+  const panel = $('chat-panel');
+  const log = $('chat-log');
+  const form = $<HTMLFormElement>('chat-form');
+  const input = $<HTMLInputElement>('chat-input');
+  const endBtn = $<HTMLButtonElement>('chat-end');
+  const history: Msg[] = [];
+  const KB: { k: string[]; a: string }[] = JSON.parse($('chat-kb').textContent || '[]');
+  const store = { get: (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } },
+                  set: (k: string, v: string) => { try { sessionStorage.setItem(k, v); } catch { /* private mode */ } },
+                  del: (k: string) => { try { sessionStorage.removeItem(k); } catch { /* */ } } };
+
+  // ── Live chat state ──
+  let live: { sid: number; token: string; after: number; name: string; startedAt: number; answered: boolean } | null = null;
+  let pollTimer: number | undefined;
+  let resumeFull = false;
+  let waitedNote = false;
+
+  function open(v: boolean) {
+    panel.hidden = !v; fab.hidden = v; fab.setAttribute('aria-expanded', String(v));
+    if (v) { input.focus(); scroll(); fab.classList.remove('ping'); } else fab.focus();
+    if (live) schedulePoll();
+  }
+  fab.addEventListener('click', () => open(true));
+  $('chat-close').addEventListener('click', () => open(false));
+  panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+  const scroll = () => { log.scrollTop = log.scrollHeight; };
+  // Every request gives up after a few seconds so the chat never gets stuck.
+  const post = (url: string, data?: unknown, ms = 8000) => {
+    const c = new AbortController();
+    const t = setTimeout(() => c.abort(), ms);
+    return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: data === undefined ? undefined : JSON.stringify(data), signal: c.signal })
+      .finally(() => clearTimeout(t));
+  };
+
+  function add(role: 'user' | 'bot' | 'hanieh' | 'sys', text: string, cls = '') {
+    const d = document.createElement('div');
+    d.className = `msg ${role} ${cls}`;
+    text.split(/(\[book a free call\])/i).forEach((p) => {
+      if (/^\[book a free call\]$/i.test(p)) {
+        const a = document.createElement('a'); a.href = root.dataset.booking!; a.textContent = 'book a free call';
+        a.addEventListener('click', () => open(false)); d.appendChild(a);
+      } else d.appendChild(document.createTextNode(p));
+    });
+    if (/[؀-ۿ]/.test(text) && !/[a-z]{4}/i.test(text)) { d.lang = 'fa'; d.dir = 'rtl'; }
+    log.appendChild(d); scroll();
+    return d;
+  }
+
+  function chips(list: [string, string][]) {
+    const wrap = document.createElement('div'); wrap.className = 'chips';
+    list.forEach(([label, act]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (act === 'quote' ? ' primary' : '');
+      b.textContent = label; b.dataset.act = act; wrap.appendChild(b);
+    });
+    log.appendChild(wrap); scroll();
+  }
+  const afterAnswer = () => chips([['📋 Get a free quote', 'quote'], ['💬 Talk to Hanieh', 'live']]);
+
+  log.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.chip');
+    if (!b) return;
+    if (b.dataset.ask) { ask(b.dataset.ask); return; }
+    const act = b.dataset.act;
+    if (act === 'book') { open(false); document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); return; }
+    if (act === 'quote') { add('user', 'I\'d like a free quote'); showLeadForm('quote'); return; }
+    if (act === 'live') { add('user', 'I\'d like to talk to Hanieh'); startLiveFlow(); return; }
+  });
+
+  // ── Bot answers ──
+  function localAnswer(q: string) {
+    const text = ' ' + q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ') + ' ';
+    let best = { score: 0, a: '' };
+    for (const e of KB) {
+      const score = e.k.reduce((n, w) => n + (text.includes(w.length <= 3 ? ` ${w} ` : w) ? (w.includes(' ') ? 2 : 1) : 0), 0);
+      if (score > best.score) best = { score, a: e.a };
+    }
+    if (best.score > 0) return { a: best.a, unsure: false };
+    return {
+      a: /[؀-ۿ]/.test(q)
+        ? 'برای پاسخ دقیق به سؤال شما، می‌توانید با هانیه صحبت کنید یا یک تماس رایگان رزرو کنید.'
+        : "That's a good question for Hanieh herself. You can chat with her, or leave your details and she'll get back to you.",
+      unsure: true,
+    };
+  }
+
+  async function ask(q: string) {
+    add('user', q); history.push({ role: 'user', content: q });
+    const wait = add('bot', 'Typing…', 'typing');
+    let answer = ''; let unsure = false;
+    try {
+      const r = await post('/api/chat', { messages: history.slice(-8) }, 12000);
+      const out = r.ok ? await r.json() : { fallback: true };
+      if (out.fallback || !out.reply) { const l = localAnswer(q); answer = l.a; unsure = l.unsure; }
+      else answer = out.reply;
+    } catch { const l = localAnswer(q); answer = l.a; unsure = l.unsure; }
+    wait.remove();
+    add('bot', answer); history.push({ role: 'assistant', content: answer });
+    if (unsure) chips([['💬 Talk to Hanieh', 'live'], ['📋 Leave my details', 'quote']]);
+    else if (history.filter((m) => m.role === 'user').length % 2 === 1) afterAnswer();
+  }
+
+  // ── In-chat forms (quote, live chat, away) ──
+  let tsLoading: Promise<void> | null = null;
+  function loadTurnstile() {
+    // @ts-ignore
+    if (typeof window.turnstile?.render === 'function') return Promise.resolve();
+    tsLoading ??= new Promise<void>((res) => {
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true; s.onload = () => res(); s.onerror = () => res();
+      document.head.appendChild(s);
+    });
+    return tsLoading;
+  }
+
+  function showLeadForm(kind: 'quote' | 'live' | 'offline', onDone?: (out: any, data: Record<string, unknown>) => void) {
+    const tpl = ($('tpl-lead') as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment;
+    const card = tpl.querySelector('form') as HTMLFormElement;
+    const copy = {
+      quote: ['Get a free quote', 'Hanieh will look at your situation and get back to you within one business day.', 'Send my request'],
+      live: ['Chat with Hanieh', 'So Hanieh knows who she\'s talking to (and can follow up if the chat drops).', 'Start chat'],
+      offline: ['Hanieh is away right now', 'Leave your details and question, and she\'ll get back to you by email or phone.', 'Send to Hanieh'],
+    }[kind];
+    card.querySelector('.cc-title')!.textContent = copy[0];
+    card.querySelector('.cc-sub')!.textContent = copy[1];
+    card.querySelector('.cc-submit')!.textContent = copy[2];
+    if (kind !== 'quote') (card.querySelector('[name=message]') as HTMLTextAreaElement).placeholder = 'Your question';
+    log.appendChild(card); scroll();
+    (card.querySelector('[name=name]') as HTMLInputElement).focus();
+    const tsBox = card.querySelector('.cc-ts') as HTMLElement;
+    loadTurnstile().then(() => {
+      // @ts-ignore
+      if (typeof window.turnstile?.render === 'function') window.turnstile.render(tsBox, { sitekey: root.dataset.sitekey, size: 'flexible', appearance: 'interaction-only' });
+    });
+    card.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = card.querySelector('.cc-err') as HTMLElement; err.textContent = '';
+      if (!card.checkValidity()) { err.textContent = 'Please add your name, a valid email and tick the box.'; return; }
+      const data: Record<string, unknown> = Object.fromEntries(new FormData(card).entries());
+      data.transcript = history.slice(-12);
+      data.kind = kind === 'quote' ? 'quote' : 'offline';
+      if (/[؀-ۿ]/.test(String(data.message ?? '') + history.map((h) => h.content).join(' '))) data.lang = 'fa';
+      const btn = card.querySelector('.cc-submit') as HTMLButtonElement; btn.disabled = true;
+      try {
+        const url = kind === 'live' ? '/api/live/start' : '/api/chat/lead';
+        const r = await post(url, data, 15000);
+        const out = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(out.error || 'Something went wrong.');
+        card.remove();
+        if (onDone) onDone(out, data);
+        else add('bot', kind === 'quote'
+          ? `Thanks, ${String(data.name).split(' ')[0]}! Hanieh has your request and will get back to you within one business day. Check your inbox for a confirmation.`
+          : `Thanks, ${String(data.name).split(' ')[0]}! Hanieh will get back to you by email${data.phone ? ' or phone' : ''} soon.`);
+      } catch (ex) {
+        err.textContent = (ex as Error).message + ' You can also email ' + (document.querySelector('.contact-line a[href^="mailto"]')?.textContent || 'Hanieh') + '.';
+        btn.disabled = false;
+        // @ts-ignore
+        window.turnstile?.reset?.(tsBox);
+      }
+    });
+  }
+
+  async function startLiveFlow() {
+    let online = false;
+    try { const r = await post('/api/live/status', undefined, 5000); online = r.ok && (await r.json()).online; } catch { /* offline */ }
+    if (!online) {
+      add('bot', 'Hanieh is away right now (office hours are Mon–Fri 9:00–19:00 and Sat 9:00–13:00, Vancouver time). Leave your details and she\'ll get back to you.');
+      showLeadForm('offline');
+      return;
+    }
+    add('bot', 'Great, Hanieh is available. Just a couple of details first:');
+    showLeadForm('live', (out, data) => {
+      if (out.offline) { add('bot', `Thanks, ${String(data.name).split(' ')[0]}! Hanieh just stepped away, so she'll reply by email soon.`); return; }
+      if (data.message) add('user', String(data.message));
+      live = { sid: out.sid, token: out.token, after: 0, name: String(data.name), startedAt: Date.now(), answered: false };
+      store.set('hk-live', JSON.stringify(live));
+      goLive();
+      add('sys', 'You\'re connected. Hanieh usually replies within a few minutes.');
+    });
+  }
+
+  // ── Live mode ──
+  function goLive() {
+    $('chat-title').textContent = 'Chatting with Hanieh';
+    $('chat-sub').textContent = 'Live chat · she replies from her phone';
+    $('chat-dot').classList.add('live');
+    endBtn.hidden = false;
+    input.placeholder = 'Message Hanieh…';
+    schedulePoll(0);
+  }
+  function leaveLive(note?: string) {
+    if (note) add('sys', note);
+    live = null; store.del('hk-live'); clearTimeout(pollTimer);
+    $('chat-title').textContent = 'Questions? Ask here';
+    $('chat-sub').textContent = 'Automated assistant · general information only';
+    $('chat-dot').classList.remove('live');
+    endBtn.hidden = true; input.placeholder = 'Type your question…';
+  }
+  function schedulePoll(delay?: number) {
+    clearTimeout(pollTimer);
+    if (!live) return;
+    pollTimer = window.setTimeout(poll, delay ?? (panel.hidden ? 12000 : 3000));
+  }
+  async function poll() {
+    if (!live) return;
+    try {
+      const r = await post('/api/live/poll', { sid: live.sid, token: live.token, after: live.after, full: resumeFull });
+      resumeFull = false;
+      if (r.status === 404) { leaveLive('This chat has ended.'); return; }
+      const out = await r.json();
+      for (const m of out.messages ?? []) {
+        if (m.sender === 'visitor') { if (m.text !== '(started a chat)') add('user', m.text); }
+        else add(m.sender === 'hanieh' ? 'hanieh' : 'sys', m.text);
+        live.after = Math.max(live.after, m.id);
+        if (m.sender === 'hanieh') { live.answered = true; if (panel.hidden) fab.classList.add('ping'); }
+      }
+      store.set('hk-live', JSON.stringify(live));
+      if (out.status === 'closed') { leaveLive(); return; }
+      if (!live.answered && !waitedNote && Date.now() - live.startedAt > 3 * 60_000) {
+        waitedNote = true;
+        add('sys', 'Hanieh may be with a client right now. She has your details and will reply here or by email. You can keep typing.');
+      }
+      if (Date.now() - live.startedAt > 2 * 3600_000) { leaveLive('This chat timed out. Hanieh will follow up by email.'); return; }
+    } catch { /* try again next time */ }
+    schedulePoll();
+  }
+  endBtn.addEventListener('click', async () => {
+    if (!live) return;
+    const s = live;
+    leaveLive('You ended the chat. Thanks for reaching out!');
+    fetch('/api/live/end', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sid: s.sid, token: s.token }) }).catch(() => {});
+  });
+
+  // Resume a live chat after a page change or reload.
+  try {
+    const saved = JSON.parse(store.get('hk-live') || 'null');
+    if (saved?.sid && saved?.token) { live = { ...saved, after: 0 }; resumeFull = true; goLive(); }
+  } catch { /* ignore */ }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = input.value.trim(); if (!q) return;
+    input.value = '';
+    if (live) {
+      add('user', q);
+      try {
+        const r = await post('/api/live/send', { sid: live.sid, token: live.token, text: q });
+        const out = await r.json();
+        if (!r.ok) { add('sys', out.error || 'Message not sent.'); if (r.status === 404 || r.status === 409) leaveLive(); }
+      } catch { add('sys', 'Message not sent. Please check your connection.'); }
+      schedulePoll(1500);
+      return;
+    }
+    ask(q);
+  });
+</script>

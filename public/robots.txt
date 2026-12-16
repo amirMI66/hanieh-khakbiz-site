@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin
+Disallow: /u/
+Disallow: /m/
+Allow: /
+
+Sitemap: https://haniehkhakbiz.ca/sitemap-index.xml

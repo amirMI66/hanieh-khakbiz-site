@@ -1,0 +1,124 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ChatWidget from '../components/ChatWidget.astro';
+import { SITE } from '../site.config';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;            // e.g. '/' or '/about/'
+  current?: string;        // menu item to mark as the current page
+  schema?: object[];       // extra JSON-LD blocks for this page
+  ogImage?: string;
+  noindex?: boolean;
+}
+const { title, description, path, current, schema = [], ogImage, noindex = false } = Astro.props;
+const canonical = new URL(path, SITE.url).href;
+const ogImg = new URL(ogImage ?? '/og.jpg', SITE.url).href;
+
+// ── Sitewide structured data (schema.org), on every page ──
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'InsuranceAgency',
+  '@id': `${SITE.url}/#business`,
+  name: SITE.name,
+  description: 'Licensed life insurance agent in Vancouver, BC, serving families across British Columbia and Ontario.',
+  url: SITE.url + '/',
+  image: ogImg,
+  logo: new URL('/favicon.svg', SITE.url).href,
+  telephone: SITE.phoneHref || undefined,
+  contactPoint: [
+    { '@type': 'ContactPoint', telephone: SITE.phoneHref, contactType: 'customer service', areaServed: ['CA-BC', 'CA-ON'], availableLanguage: 'English' },
+    { '@type': 'ContactPoint', telephone: SITE.mobileHref, contactType: 'customer service', areaServed: ['CA-BC', 'CA-ON'], availableLanguage: 'English' },
+  ],
+  email: SITE.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: SITE.address.street,
+    addressLocality: SITE.address.city,
+    addressRegion: SITE.address.region,
+    postalCode: SITE.address.postal,
+    addressCountry: SITE.address.country,
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: SITE.address.lat, longitude: SITE.address.lng },
+  hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SITE.address.street + ', ' + SITE.address.city + ' ' + SITE.address.region)}`,
+  areaServed: [
+    { '@type': 'AdministrativeArea', name: 'British Columbia' },
+    { '@type': 'AdministrativeArea', name: 'Ontario' },
+  ],
+  openingHoursSpecification: SITE.hours.map((h) => ({
+    '@type': 'OpeningHoursSpecification', dayOfWeek: h.days, opens: h.opens, closes: h.closes,
+  })),
+  parentOrganization: { '@type': 'Organization', name: SITE.agency },
+  employee: { '@id': `${SITE.url}/#hanieh` },
+  sameAs: SITE.sameAs.length ? SITE.sameAs : undefined,
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Services',
+    itemListElement: [
+      ['Life insurance', 'Term, whole and universal life insurance.'],
+      ['Critical illness insurance', 'A lump-sum payment if you are diagnosed with a covered serious illness.'],
+      ['Disability insurance', 'A monthly income if illness or injury stops you working.'],
+      ['Retirement planning', 'Retirement savings with segregated funds.'],
+      ['RRSP', 'Registered Retirement Savings Plan.'],
+      ['TFSA', 'Tax-Free Savings Account.'],
+      ['FHSA', 'First Home Savings Account.'],
+      ['RDSP', 'Registered Disability Savings Plan.'],
+      ['Segregated funds', 'Investment funds held in an insurance contract, with maturity and death benefit guarantees.'],
+      ['Post-secondary funding (RESP)', 'RESP savings plans with government education grants.'],
+    ].map(([name, description]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name, description } })),
+  },
+};
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${SITE.url}/#hanieh`,
+  name: SITE.name,
+  jobTitle: SITE.jobTitle,
+  worksFor: { '@id': `${SITE.url}/#business` },
+  url: `${SITE.url}/about/`,
+  sameAs: SITE.sameAs.length ? SITE.sameAs : undefined,
+};
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${SITE.url}/#website`,
+  name: SITE.name,
+  url: SITE.url + '/',
+  inLanguage: 'en-CA',
+  publisher: { '@id': `${SITE.url}/#business` },
+};
+const blocks = [business, person, website, ...schema];
+---
+<!doctype html>
+<html lang="en-CA" class="no-js">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImg} />
+  <meta property="og:locale" content="en_CA" />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#13233D" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script is:inline>document.documentElement.classList.remove('no-js')</script>
+  {blocks.map((b) => <script type="application/ld+json" set:html={JSON.stringify(b)} />)}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <Header current={current} />
+  <main id="main"><slot /></main>
+  <Footer />
+  <ChatWidget />
+</body>
+</html>

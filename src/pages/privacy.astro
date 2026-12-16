@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+// DRAFT: have WFG compliance (and ideally a lawyer) review before launch.
+---
+<Base title="Privacy Policy and Disclaimer · Hanieh Khakbiz" description="How Hanieh Khakbiz collects, uses and protects your personal information, plus important disclaimers." path="/privacy/">
+  <section class="section">
+    <div style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px">
+      <h1 class="h2">Privacy Policy and Disclaimer</h1>
+      <p class="note">Last updated: December 16, 2026</p>
+
+      <h2 style="font-size: 26px; margin-top: 16px">What I collect</h2>
+      <p>When you send a message or book a call, I collect your name, email address, and, if you give it, your phone number, the topic you're interested in and your message. When you book a call, Calendly shares your booking details with me.</p>
+
+      <h2 style="font-size: 26px; margin-top: 16px">How I use it</h2>
+      <p>I use your information only to reply to you, arrange and remind you about calls, and send a small number of follow-up emails about your enquiry. You can unsubscribe from follow-ups at any time using the link in any email. I don't sell or rent your information.</p>
+
+      <h2 style="font-size: 26px; margin-top: 16px">Services that help run this website</h2>
+      <p>This website is hosted by Cloudflare, which also stores enquiry records. Emails are sent through Resend. Bookings are handled by Calendly. The chat assistant uses Cloudflare's AI service; chat messages are not stored by this website. These providers may process information outside Canada.</p>
+
+      <h2 style="font-size: 26px; margin-top: 16px">How long I keep it</h2>
+      <p>I keep enquiry records only as long as needed for the purposes above or as required by law and my regulatory obligations. You can ask me to see, correct or delete your information by emailing <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+
+      <h2 style="font-size: 26px; margin-top: 16px">Disclaimer</h2>
+      <p>The information on this website is general and is not financial, tax or legal advice. Please book a call for advice about your own situation. The chat assistant is automated and provides general information only.</p>
+      {SITE.wfgDisclaimer && <p>{SITE.wfgDisclaimer}</p>}
+    </div>
+  </section>
+</Base>

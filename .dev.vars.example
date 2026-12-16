@@ -1,0 +1,7 @@
+# Copy this file to .dev.vars for testing on your own computer.
+# DEV_MODE skips the spam check and the dashboard login, and prints emails
+# to the terminal instead of sending them. NEVER set it on the live site.
+DEV_MODE=true
+SITE_URL=http://localhost:8787
+# Optional: to test real Calendly data locally
+# CALENDLY_TOKEN=
