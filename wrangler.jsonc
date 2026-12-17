@@ -53,7 +53,7 @@
     "CHAT_DAILY_LIMIT_PER_VISITOR": "25",
     "CHAT_DAILY_LIMIT_TOTAL": "400",
     "ACCESS_TEAM_DOMAIN": "https://blue-voice-943a.cloudflareaccess.com",
-    "ACCESS_AUD": "19450b90fc304761ada368954e65c13a3c21bb126c14a3bcfba879b72d1c1290",  // Access app "Hanieh site admin"
-    "TELEGRAM_CHAT_ID": "99117533"   // who receives live chats in Telegram (Amir for testing; switch to Hanieh's chat ID)
+    "ACCESS_AUD": "19450b90fc304761ada368954e65c13a3c21bb126c14a3bcfba879b72d1c1290"  // Access app "Hanieh site admin"
+    // TELEGRAM_CHAT_ID is set as a secret in the Cloudflare dashboard (not kept in the code).
   }
 }
