@@ -129,11 +129,8 @@ The dashboard stays locked until these two values are set.
 ### 12. Live chat on Hanieh's phone (Telegram)
 Visitors chat in the website's chat window; Hanieh receives and answers in Telegram.
 1. In Telegram, open **@BotFather** → `/newbot` → name it e.g. "Hanieh Khakbiz Website" → copy the **token** it gives you.
-2. Save it, plus a random secret:
-   ```bash
-   npx wrangler secret put TELEGRAM_BOT_TOKEN
-   npx wrangler secret put TELEGRAM_WEBHOOK_SECRET   # type any long random text
-   ```
+2. Save it as a secret named `TELEGRAM_BOT_TOKEN` (Worker → Settings → Variables and Secrets, or `npx wrangler secret put TELEGRAM_BOT_TOKEN`).
+   The webhook secret is derived from the token automatically; set `TELEGRAM_WEBHOOK_SECRET` only if you want your own.
 3. Deploy (`npm run deploy`), open `/admin` → **Connect Telegram bot**.
 4. Hanieh opens the new bot in Telegram and sends `/start`. The bot replies with her **chat ID**. Save it:
    ```bash

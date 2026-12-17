@@ -11,6 +11,15 @@ import { json, nowIso, clean } from './util';
 const tgBase = (env: Env) => `${env.TELEGRAM_API_BASE || 'https://api.telegram.org'}/bot${env.TELEGRAM_BOT_TOKEN}`;
 export const telegramReady = (env: Env) => !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID);
 
+/** Secret Telegram sends with every webhook call. Uses TELEGRAM_WEBHOOK_SECRET if set,
+ *  otherwise one derived from the bot token, so only one secret has to be entered. */
+async function webhookSecret(env: Env) {
+  if (env.TELEGRAM_WEBHOOK_SECRET) return env.TELEGRAM_WEBHOOK_SECRET;
+  if (!env.TELEGRAM_BOT_TOKEN) return '';
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`hk-webhook:${env.TELEGRAM_BOT_TOKEN}`));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 /** Send a message to Hanieh (or another chat). Returns Telegram's message id, or null. */
 export async function tgSend(env: Env, text: string, opts: { chatId?: string; replyTo?: number } = {}) {
   if (!env.TELEGRAM_BOT_TOKEN) return null;
@@ -83,7 +92,8 @@ To answer a visitor, tap "Reply" on their message and type.`;
 /** POST /api/telegram — Telegram sends every message Hanieh writes to the bot here. */
 export async function handleTelegramWebhook(req: Request, env: Env) {
   // Only Telegram knows this secret (it's set when the webhook is connected).
-  if (!env.TELEGRAM_WEBHOOK_SECRET || req.headers.get('x-telegram-bot-api-secret-token') !== env.TELEGRAM_WEBHOOK_SECRET) {
+  const secret = await webhookSecret(env);
+  if (!secret || req.headers.get('x-telegram-bot-api-secret-token') !== secret) {
     return new Response('forbidden', { status: 403 });
   }
   let update: { message?: TgMessage };
@@ -152,11 +162,12 @@ export async function handleTelegramWebhook(req: Request, env: Env) {
 
 /** Admin: connect the bot to this website (sets Telegram's webhook). */
 export async function connectTelegram(env: Env) {
-  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) return 'Add TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET first (see README).';
+  if (!env.TELEGRAM_BOT_TOKEN) return 'Add the TELEGRAM_BOT_TOKEN secret first (see README).';
+  const secret = await webhookSecret(env);
   const r = await fetch(`${tgBase(env)}/setWebhook`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ url: `${env.SITE_URL}/api/telegram`, secret_token: env.TELEGRAM_WEBHOOK_SECRET, allowed_updates: ['message'], drop_pending_updates: true }),
+    body: JSON.stringify({ url: `${env.SITE_URL}/api/telegram`, secret_token: secret, allowed_updates: ['message'], drop_pending_updates: true }),
   });
   const out = await r.json<{ ok: boolean; description?: string }>();
   return out.ok ? 'Telegram connected. Hanieh can now send /start to the bot.' : `Telegram said: ${out.description ?? 'error'}`;
