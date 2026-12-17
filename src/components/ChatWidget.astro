@@ -71,7 +71,7 @@ const KB = [
     <input name="phone" type="tel" placeholder="Phone (optional)" autocomplete="tel" maxlength="40" />
     <select name="topic">{TOPICS.map(([v, l]) => <option value={v}>{l}</option>)}</select>
     <textarea name="message" rows="2" placeholder="Your question (optional)" maxlength="1000"></textarea>
-    <input name="company" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <input name="hp_x7" class="hp" tabindex="-1" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore aria-hidden="true" />
     <label class="cc-consent"><input type="checkbox" name="consent" required /><span>I agree to be contacted by Hanieh Khakbiz about my enquiry. I can unsubscribe any time.</span></label>
     <div class="cc-ts"></div>
     <button type="submit" class="cc-submit"></button>

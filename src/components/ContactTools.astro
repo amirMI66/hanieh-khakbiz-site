@@ -38,7 +38,7 @@ import { SITE } from '../site.config';
     </label>
     <label class="field">Message<textarea name="message" rows="4" maxlength="3000"></textarea></label>
     <p class="note">Please don't include policy numbers, health details or other sensitive information.</p>
-    <label class="hp" aria-hidden="true">Company<input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
+    <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="hp_x7" tabindex="-1" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore /></label>
     <label class="check"><input type="checkbox" name="consent" required /><span>I agree to be contacted by Hanieh Khakbiz about my enquiry, including a few follow-up emails. I can unsubscribe at any time. See the <a href="/privacy/">privacy policy</a>.</span></label>
     <div id="turnstile-box" data-sitekey={SITE.turnstileSiteKey}></div>
     <button type="submit" class="btn btn-gold">Send message</button>

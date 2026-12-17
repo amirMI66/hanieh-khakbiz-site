@@ -49,8 +49,9 @@ export interface EnquiryFields {
 
 /** Validate the fields shared by the contact form and the chat forms. Returns an error message or the fields. */
 export async function parseEnquiry(req: Request, env: Env, body: Record<string, unknown>): Promise<{ error: string; silent?: boolean } | EnquiryFields> {
-  // Honeypot: bots fill the hidden "company" field.
-  if (clean(body.company, 100)) return { error: 'spam', silent: true };
+  // Honeypot: bots fill the hidden "hp_x7" field. (It used to be called "company", but Chrome
+  // autofilled that for real visitors, so their messages were silently dropped.)
+  if (clean(body.hp_x7, 100)) return { error: 'spam', silent: true };
   const f: EnquiryFields = {
     name: clean(body.name, 120),
     email: clean(body.email, 200).toLowerCase(),
