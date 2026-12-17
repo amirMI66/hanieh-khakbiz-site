@@ -39,8 +39,7 @@ async function verifyTurnstile(env: Env, token: string, ip: string | null) {
   form.append('response', token);
   if (ip) form.append('remoteip', ip);
   const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
-  const out = await r.json<{ success: boolean; 'error-codes'?: string[]; hostname?: string }>();
-  if (out.success !== true) console.log('turnstile_failed', JSON.stringify({ codes: out['error-codes'], hostname: out.hostname }));
+  const out = await r.json<{ success: boolean }>();
   return out.success === true;
 }
 

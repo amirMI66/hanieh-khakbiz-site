@@ -21,7 +21,13 @@ async function hmac(env: Env, msg: string) {
 /** Link Hanieh can click to mark a lead as contacted (valid for 30 days). */
 export async function contactedUrl(env: Env, leadId: number) {
   const exp = Math.floor(Date.now() / 1000) + 30 * 86400;
-  return `${env.SITE_URL}/m/${leadId}/${exp}/${await hmac(env, `contacted:${leadId}:${exp}`)}`;
+  try {
+    return `${env.SITE_URL}/m/${leadId}/${exp}/${await hmac(env, `contacted:${leadId}:${exp}`)}`;
+  } catch (e) {
+    // Without LINK_SECRET, fall back to the dashboard page so a new lead never fails to save.
+    console.log('contacted_link_unavailable', String(e));
+    return `${env.SITE_URL}/admin/lead/${leadId}`;
+  }
 }
 
 function shell(body: string) {
