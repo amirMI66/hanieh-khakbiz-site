@@ -68,7 +68,7 @@ async function list(req: Request, env: Env, user: string) {
   const filt = ['', ...STATUSES].map((s) => `<a class="${s === status ? 'on' : ''}" href="/admin${s ? '?status=' + s : ''}">${s || 'All'}${s ? ` (${c[s] ?? 0})` : ''}</a>`).join('');
   const rows = leads.results.map((l) => `<tr>
     <td><a href="/admin/lead/${l.id}"><b>${esc(l.name || '(no name)')}</b></a><br><span class="muted">${esc(l.email)}</span></td>
-    <td>${esc(l.phone || '—')}</td><td>${esc(TOPICS[l.topic || ''] || '—')}</td><td>${l.lang === 'fa' ? 'Farsi' : 'English'}</td>
+    <td>${esc(l.phone || '—')}</td><td>${esc(TOPICS[l.topic || ''] || '—')}</td>
     <td>${pill(l.status)}${l.replied_at ? '<br><span class="muted">replied by email</span>' : ''}${l.unsubscribed_at ? '<br><span class="muted">unsubscribed</span>' : ''}</td>
     <td>${esc(l.source)}</td><td>${shortDate(env, l.created_at)}</td>
     <td>${l.next_followup_at ? shortDate(env, l.next_followup_at) : '<span class="muted">—</span>'}</td></tr>`).join('');
@@ -92,7 +92,7 @@ ${new URL(req.url).searchParams.get('tg') ? `<p>${esc(new URL(req.url).searchPar
 <h2>All leads</h2>
 <div class="filters">${filt}<form method="get" action="/admin" style="margin-left:auto;display:flex;gap:6px">${status ? `<input type="hidden" name="status" value="${esc(status)}">` : ''}<input name="q" value="${esc(q)}" placeholder="Search name, email, phone"><button type="submit">Search</button></form>
 <a class="btn-light btn" href="/admin/export.csv">Export CSV</a></div>
-<div class="card"><table><tr><th>Name</th><th>Phone</th><th>Topic</th><th>Language</th><th>Status</th><th>Source</th><th>Added</th><th>Next follow-up</th></tr>${rows || '<tr><td colspan="8" class="muted">No leads yet.</td></tr>'}</table></div>`);
+<div class="card"><table><tr><th>Name</th><th>Phone</th><th>Topic</th><th>Status</th><th>Source</th><th>Added</th><th>Next follow-up</th></tr>${rows || '<tr><td colspan="7" class="muted">No leads yet.</td></tr>'}</table></div>`);
 }
 
 async function detail(env: Env, user: string, id: number, saved = false) {
@@ -114,7 +114,6 @@ async function detail(env: Env, user: string, id: number, saved = false) {
 <dt>Email</dt><dd><a href="mailto:${esc(l.email)}">${esc(l.email)}</a></dd>
 <dt>Phone</dt><dd>${l.phone ? `<a href="tel:${esc(l.phone)}">${esc(l.phone)}</a>` : '—'}</dd>
 <dt>Topic</dt><dd>${esc(TOPICS[l.topic || ''] || '—')}</dd>
-<dt>Language</dt><dd>${l.lang === 'fa' ? 'Farsi' : 'English'}</dd>
 <dt>Source</dt><dd>${esc(l.source)}</dd>
 <dt>Consent</dt><dd>${l.consent_at ? shortDate(env, l.consent_at) : '—'}</dd>
 <dt>Added</dt><dd>${shortDate(env, l.created_at)}</dd>

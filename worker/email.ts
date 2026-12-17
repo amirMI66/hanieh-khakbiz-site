@@ -180,7 +180,7 @@ export function alertNewEnquiry(env: Env, lead: { id: number; name: string | nul
   const topic = TOPIC_NAMES[lead.topic || ''] || lead.topic || '—';
   const rows = [
     ['Name', lead.name], ['Email', lead.email], ['Phone', lead.phone || '—'],
-    ['Topic', topic], ['Language', lead.lang === 'fa' ? 'Farsi' : 'English'],
+    ['Topic', topic],
   ].map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#6B7482">${k}</td><td style="padding:4px 0">${esc(v)}</td></tr>`).join('');
   const body = p(`<strong>${isNew ? 'New lead' : 'New message from an existing lead'}</strong> from the website contact form.`) +
     `<table role="presentation" style="margin:0 0 16px;font-size:15px">${rows}</table>` +
@@ -209,7 +209,7 @@ export function dailyDigest(env: Env, items: { lead: { id: number; name: string 
   };
   const rows = items.map(({ lead: l, markUrl }) => `<tr>
 <td style="padding:12px 0;border-bottom:1px solid #E6E1D8;vertical-align:top">
-<strong>${esc(l.name || l.email)}</strong>${l.lang === 'fa' ? ' · Farsi' : ''}<br>
+<strong>${esc(l.name || l.email)}</strong><br>
 <span style="color:#6B7482;font-size:14px">${esc(TOPIC_NAMES[l.topic || ''] || 'General')} · asked ${ago(l.created_at)}${l.replied_at ? ' · <strong style="color:#2F5D62">replied by email</strong>' : ''}</span><br>
 <span style="font-size:14px"><a href="mailto:${esc(l.email)}">${esc(l.email)}</a>${l.phone ? ` · <a href="tel:${esc(l.phone)}">${esc(l.phone)}</a>` : ''}</span></td>
 <td style="padding:12px 0 12px 12px;border-bottom:1px solid #E6E1D8;vertical-align:top;text-align:right;white-space:nowrap">
