@@ -84,7 +84,9 @@ export async function saveEnquiry(env: Env, ctx: ExecutionContext, f: EnquiryFie
   }
   const markUrl = await contactedUrl(env, lead.id);
   ctx.waitUntil((async () => {
-    if (startSequence) await sendMail(env, 'thank_you', lead.id, thankYou(env, lead, unsubUrl(env, lead)));
+    // Everyone who sends a message gets a confirmation (the site promises one), even a returning lead.
+    // Only new or inactive leads also start the day-2 / day-7 follow-ups (handled above).
+    await sendMail(env, 'thank_you', lead.id, thankYou(env, lead, unsubUrl(env, lead)));
     await sendMail(env, 'alert_enquiry', lead.id, alertNewEnquiry(env, lead, f.message, isNew, markUrl));
     if (alertTitle !== null) await notifyHanieh(env, `${alertTitle ?? '📩 New enquiry'}\n${lead.name ?? ''} · ${lead.email}${lead.phone ? ' · ' + lead.phone : ''}\nTopic: ${f.topic}\n\n${f.message.slice(0, 1500)}\n\nMark contacted: ${markUrl}`);
   })());
