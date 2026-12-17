@@ -55,6 +55,21 @@ function layout(env: Env, lang: Lang, bodyHtml: string, unsubUrl?: string) {
 </td></tr></table></body></html>`;
 }
 
+// Plain, personal-looking layout for emails that visitors receive. No header, colours or buttons,
+// so Gmail files them under Primary rather than Promotions.
+const SIGNATURE_HTML = 'Hanieh Khakbiz<br>Licensed Life Insurance Agent · BC and Ontario<br>Office (604) 363-3644 · Mobile (778) 997-0962<br><a href="https://haniehkhakbiz.ca" style="color:#1a56db">haniehkhakbiz.ca</a>';
+const SIGNATURE_TEXT = 'Hanieh Khakbiz\nLicensed Life Insurance Agent · BC and Ontario\nOffice (604) 363-3644 · Mobile (778) 997-0962\nhaniehkhakbiz.ca';
+
+function plainLayout(bodyHtml: string, unsubUrl?: string) {
+  const unsub = unsubUrl
+    ? `<p style="margin:28px 0 0;font-size:12px;color:#777">Don't want follow-up emails? <a href="${unsubUrl}" style="color:#777">Unsubscribe</a>.</p>`
+    : '';
+  return `<!doctype html><html lang="en"><body style="margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#222">
+<div style="max-width:600px">${bodyHtml}<p style="margin:20px 0 0">${SIGNATURE_HTML}</p>${unsub}</div></body></html>`;
+}
+
+const link = (href: string, label: string) => `<a href="${href}" style="color:#1a56db">${label}</a>`;
+
 const button = (href: string, label: string) =>
   `<p style="margin:24px 0"><a href="${href}" style="display:inline-block;background:#13233D;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:4px">${label}</a></p>`;
 
@@ -96,11 +111,10 @@ export function thankYou(env: Env, lead: LeadLike, unsubUrl: string): Mail {
   }
   const body = p(`Hi${n ? ' ' + n : ''},`) +
     p("Thank you for getting in touch. I've received your message and will get back to you within one business day.") +
-    p("If you'd like to talk sooner, you can book a free 30-minute call at a time that suits you:") +
-    button(book, 'Book a free call') +
-    p('Talk soon,<br>Hanieh Khakbiz');
-  return { to: lead.email, subject: 'Thanks for your message', html: layout(env, 'en', body, unsubUrl), unsubUrl,
-    text: `Hi${n ? ' ' + n : ''},\n\nThank you for getting in touch. I'll get back to you within one business day.\n\nBook a free call: ${book}\n\nHanieh Khakbiz\n\nUnsubscribe: ${unsubUrl}` };
+    p(`If you'd like to talk sooner, you can ${link(book, 'pick a time for a free 30-minute call')}, or just reply to this email.`) +
+    p('Talk soon,');
+  return { to: lead.email, subject: 'Thanks for your message', html: plainLayout(body, unsubUrl), unsubUrl,
+    text: `Hi${n ? ' ' + n : ''},\n\nThank you for getting in touch. I've received your message and will get back to you within one business day.\n\nIf you'd like to talk sooner, you can pick a time for a free 30-minute call here: ${book}\nOr just reply to this email.\n\nTalk soon,\n\n${SIGNATURE_TEXT}\n\nUnsubscribe from follow-ups: ${unsubUrl}` };
 }
 
 /** Day 2 and day 7 follow-ups (only if they haven't booked or been contacted). */
@@ -116,12 +130,15 @@ export function followUp(env: Env, lead: LeadLike, step: 2 | 3, unsubUrl: string
     return { to: lead.email, subject: step === 2 ? 'هنوز سؤالی دارید؟' : 'هر زمان آماده بودید', html: layout(env, 'fa', body, unsubUrl), unsubUrl,
       text: `${n ? n + ' عزیز،' : 'سلام،'}\n\n${lines.join('\n')}\n\nرزرو تماس رایگان: ${book}\n\nهانیه خاکبیز\n\nلغو اشتراک: ${unsubUrl}` };
   }
-  const lines = step === 2
-    ? ["I wanted to make sure my reply reached you. If you have questions about insurance or planning for retirement, I'm happy to answer them on a short, free call. No obligation."]
-    : ["This is my last follow-up, so I don't fill your inbox. Whenever you're ready, you can book a free call or simply reply to this email."];
-  const body = p(`Hi${n ? ' ' + n : ''},`) + lines.map(p).join('') + button(book, 'Book a free call') + p('Best,<br>Hanieh Khakbiz');
-  return { to: lead.email, subject: step === 2 ? 'Any questions I can help with?' : "Here whenever you're ready", html: layout(env, 'en', body, unsubUrl), unsubUrl,
-    text: `Hi${n ? ' ' + n : ''},\n\n${lines.join('\n')}\n\nBook a free call: ${book}\n\nHanieh Khakbiz\n\nUnsubscribe: ${unsubUrl}` };
+  const line = step === 2
+    ? "I wanted to make sure my reply reached you. If you have questions about insurance or planning for retirement, I'm happy to answer them on a short, free call. No obligation."
+    : "This is my last follow-up, so I don't fill your inbox. Whenever you're ready, just reply to this email or pick a time for a call.";
+  const ask = step === 2
+    ? `You can ${link(book, 'pick a time that suits you')}, or simply reply here.`
+    : `Here's the ${link(book, 'link to book a call')} if it helps.`;
+  const body = p(`Hi${n ? ' ' + n : ''},`) + p(line) + p(ask) + p('Best,');
+  return { to: lead.email, subject: step === 2 ? 'Any questions I can help with?' : "Here whenever you're ready", html: plainLayout(body, unsubUrl), unsubUrl,
+    text: `Hi${n ? ' ' + n : ''},\n\n${line}\n\nBook a call: ${book}\nOr simply reply to this email.\n\nBest,\n\n${SIGNATURE_TEXT}\n\nUnsubscribe from follow-ups: ${unsubUrl}` };
 }
 
 // ───────────────────────── Booking emails ─────────────────────────
@@ -147,9 +164,9 @@ export function meetingReminder(env: Env, lead: LeadLike, b: BookingLike, kind: 
   }
   const intro = kind === '24h' ? "A quick reminder that we're talking tomorrow:" : "Looking forward to our call in a couple of hours:";
   const body = p(`Hi${n ? ' ' + n : ''},`) + p(intro) +
-    p(`<strong>${when}</strong>${where ? '<br>' + where : ''}`) + links + p('Talk soon,<br>Hanieh Khakbiz');
-  return { to: lead.email, subject: kind === '24h' ? 'Reminder: our call tomorrow' : 'Reminder: our call today', html: layout(env, 'en', body),
-    text: `Hi${n ? ' ' + n : ''},\n\n${intro}\n${fmtTime(env, b.start_time, 'en')}\n${b.location || ''}\n${b.reschedule_url ? 'Reschedule: ' + b.reschedule_url : ''}\n\nHanieh Khakbiz` };
+    p(`<strong>${when}</strong>${where ? '<br>' + where : ''}`) + links + p('Talk soon,');
+  return { to: lead.email, subject: kind === '24h' ? 'Reminder: our call tomorrow' : 'Reminder: our call today', html: plainLayout(body),
+    text: `Hi${n ? ' ' + n : ''},\n\n${intro}\n${fmtTime(env, b.start_time, 'en')}\n${b.location || ''}\n${b.reschedule_url ? 'Reschedule: ' + b.reschedule_url : ''}\n\nTalk soon,\n\n${SIGNATURE_TEXT}` };
 }
 
 // ───────────────────────── Alerts to Hanieh ─────────────────────────
