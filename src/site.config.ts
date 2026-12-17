@@ -33,7 +33,7 @@ export const SITE = {
 
   // Cloudflare Turnstile site key (public). The test key below always passes;
   // replace it with the real one from the Cloudflare dashboard before launch.
-  turnstileSiteKey: '1x00000000000000000000AA',
+  turnstileSiteKey: '0x4AAAAAAGzjWLuP6uz76XkZ',
 
   address: {
     street: '1075 West Georgia Street, Suite 2650',
