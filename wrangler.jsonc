@@ -44,7 +44,7 @@
     "SITE_URL": "https://haniehkhakbiz.ca",                        // TODO
     "FROM_EMAIL": "Hanieh Khakbiz <contact@haniehkhakbiz.ca>",      // TODO
     "REPLY_TO": "contact@haniehkhakbiz.ca",                         // TODO
-    "NOTIFY_EMAIL": "Hkhakbiz332uyc@wfgmail.ca, Hanieh.khakbiz6@gmail.com",   // lead alerts, booking alerts and the 8 am list
+    "NOTIFY_EMAIL": "amir.mirsaeed@gmail.com", // TEMP for email test   // lead alerts, booking alerts and the 8 am list
     "FORWARD_TO": "Hkhakbiz332uyc@wfgmail.ca, Hanieh.khakbiz6@gmail.com",     // emails to contact@ (both must be verified in Email Routing)
     "CALENDLY_URL": "https://calendly.com/hanieh-khakbiz/30min",
     "TIMEZONE": "America/Vancouver",
