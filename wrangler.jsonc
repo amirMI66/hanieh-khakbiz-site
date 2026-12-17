@@ -52,7 +52,7 @@
     "CHAT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
     "CHAT_DAILY_LIMIT_PER_VISITOR": "25",
     "CHAT_DAILY_LIMIT_TOTAL": "400",
-    "ACCESS_TEAM_DOMAIN": "",                                        // TODO: e.g. https://yourteam.cloudflareaccess.com
-    "ACCESS_AUD": ""                                                 // TODO: from the Access application
+    "ACCESS_TEAM_DOMAIN": "https://blue-voice-943a.cloudflareaccess.com",
+    "ACCESS_AUD": "19450b90fc304761ada368954e65c13a3c21bb126c14a3bcfba879b72d1c1290"  // Access app "Hanieh site admin"
   }
 }
